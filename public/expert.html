@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Expert Page</title>
+    <link rel="stylesheet" href="expert.css">
+    <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.4.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1"></script>
+
+</head>
+<body>
+  <div class="container">
+    <div class="main-content">
+      <div class="graph-area">
+        <p id="autoTestText">
+          Auto Test <span id="wavelength">1550</span>nm <span id="distance">500</span>m
+          <span id="pulse">30</span>ns <span id="time">15</span>s
+        </p>
+        <div class="graph-container">
+          <canvas id="otdrGraph"></canvas>
+        </div>
+        <!-- <div class="event-table">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Type</th>
+                <th>Distance km</th>
+                <th>Section km</th>
+                <th>Loss dB</th>
+                <th>Total-L dB</th>
+                <th>Avg.L dB/km</th>
+                <th>Return dB</th>
+              </tr>
+            </thead>
+            <tbody id="eventTableBody">
+              <tr>
+                <td>1</td>
+                <td>Event</td>
+                <td>0.128</td>
+                <td>0.128</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Event</td>
+                <td>0.256</td>
+                <td>0.128</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div> -->
+      </div>
+      <div class="side-menu">
+        <button class="menu-btn">Settings</button>
+        <button class="menu-btn" id="toggleCursorBtn">Cursor </button>
+        <button class="menu-btn" id="zoomBtn">Zoom</button>
+        <button class="menu-btn">Files</button>
+        <button class="menu-btn">Save</button>
+        <button class="menu-btn">Exit</button>
+      </div>
+    </div>
+    <div class="event-table">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Type</th>
+                <th>Distance km</th>
+                <th>Section km</th>
+                <th>Loss dB</th>
+                <th>Total-L dB</th>
+                <th>Avg.L dB/km</th>
+                <th>Return dB</th>
+              </tr>
+            </thead>
+            <tbody id="eventTableBody">
+              <tr>
+                <td>1</td>
+                <td>Event</td>
+                <td>0.128</td>
+                <td>0.128</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Event</td>
+                <td>0.256</td>
+                <td>0.128</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+    <div class="controls">
+      <div class="buttons">
+        <i class='bx bxs-left-arrow arrow-btn' data-target="wavelength" data-direction="-1"></i>
+        <button><span id="wavelength">1550</span>nm</button>
+        <i class='bx bxs-right-arrow arrow-btn' data-target="wavelength" data-direction="1"></i>
+
+        <i class='bx bxs-left-arrow arrow-btn' data-target="distance" data-direction="-1"></i>
+        <button><span id="distance">500</span>m</button>
+        <i class='bx bxs-right-arrow arrow-btn' data-target="distance" data-direction="1"></i>
+
+        <i class='bx bxs-left-arrow arrow-btn' data-target="pulse" data-direction="-1"></i>
+        <button><span id="pulse">30</span>ns</button>
+        <i class='bx bxs-right-arrow arrow-btn' data-target="pulse" data-direction="1"></i>
+
+        <i class='bx bxs-left-arrow arrow-btn' data-target="time" data-direction="-1"></i>
+        <button><span id="time">15</span>s</button>
+        <i class='bx bxs-right-arrow arrow-btn' data-target="time" data-direction="1"></i>
+      </div>
+
+      <div class="test-buttons">
+        <button class="real-test">Real Test</button>
+        <button class="avg-test">Avg. Test</button>
+        <button class="auto-test">Auto Test</button>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button><i class='bx bx-line-chart'></i>Curve</button>
+      <button><i class='bx bx-list-ul'></i>List</button>
+      <button><i class='bx bx-calendar-event'></i>EventMap</button>
+      <button><i class='bx bx-save'></i>FastSave</button>
+      <button><i class='bx bx-cog'></i>Settings</button>
+    </div>
+  </div>
+<script src="index.js"></script>
+    
+  <script>
+    const values = {
+      wavelength: [1310, 1550],
+      distance: [500, 1000, 2000, 4000],
+      pulse: [3, 5, 10, 20, 30],
+      time: [5, 15, 30, 60]
+    };
+
+    let cursorMode = 'A';
+    let chart;
+    let aX = 1.0, bX = 2.0;
+    let zoomEnabled = false;
+
+    document.getElementById("toggleCursorBtn").addEventListener("click", () => {
+      cursorMode = cursorMode === 'A' ? 'B' : 'A';
+      document.getElementById("toggleCursorBtn").innerText = `Cursor ${cursorMode}`;
+    });
+
+    document.getElementById("zoomBtn").addEventListener("click", () => {
+      zoomEnabled = !zoomEnabled;
+      chart.options.plugins.zoom.zoom.wheel.enabled = zoomEnabled;
+      chart.options.plugins.zoom.zoom.drag.enabled = zoomEnabled;
+      chart.options.plugins.zoom.pan.enabled = zoomEnabled;
+      chart.update();
+      document.getElementById("zoomBtn").innerText = zoomEnabled ? "Zoom ON" : "Zoom OFF";
+    });
+
+    document.querySelector(".menu-btn:nth-child(5)").addEventListener("click", () => {
+    alert("Saved");
+    });
+
+
+    function updateValue(id, direction) {
+      const element = document.getElementById(id);
+      const currentValue = parseFloat(element.innerText);
+      const options = values[id];
+      const currentIndex = options.indexOf(currentValue);
+      const newIndex = currentIndex + (direction > 0 ? 1 : -1);
+      if (newIndex >= 0 && newIndex < options.length) {
+        element.innerText = options[newIndex];
+        updateAutoTestText();
+      }
+    }
+
+    function updateAutoTestText() {
+      const wavelength = document.getElementById("wavelength").innerText;
+      const distance = document.getElementById("distance").innerText;
+      const pulse = document.getElementById("pulse").innerText;
+      const time = document.getElementById("time").innerText;
+      document.getElementById("autoTestText").innerText =
+        `Auto Test ${wavelength}nm ${distance}m ${pulse}ns ${time}s`;
+    }
+
+    document.querySelectorAll(".arrow-btn").forEach(button => {
+      button.addEventListener("click", function () {
+        const targetId = this.dataset.target;
+        const direction = this.dataset.direction === "1" ? 1 : -1;
+        updateValue(targetId, direction);
+      });
+    });
+
+    function plotGraph(data) {
+      const ctx = document.getElementById("otdrGraph").getContext("2d");
+      chart = new Chart(ctx, {
+        type: "scatter",
+        data: {
+          datasets: [{
+            label: "Signal Points",
+            data,
+            showLine: false,
+            backgroundColor: "#fff",
+            borderColor: "#000",
+            borderWidth: 1,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (e) => {
+            const xValue = chart.scales.x.getValueForPixel(e.x);
+            if (cursorMode === 'A') aX = xValue;
+            else bX = xValue;
+            updateAnnotations();
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.parsed.x.toFixed(2)}m / ${ctx.parsed.y.toFixed(2)}dB`
+              }
+            },
+            annotation: {
+              annotations: {
+                markerA: {
+                  type: 'line',
+                  xMin: aX, xMax: aX,
+                  borderColor: '#00ffff',
+                  borderWidth: 2,
+                  label: {
+                    content: [`A`, `${aX.toFixed(3)}m`],
+                    enabled: true,
+                    backgroundColor: '#333',
+                    position: 'start',
+                    yAdjust: -40
+                  }
+                },
+                markerB: {
+                  type: 'line',
+                  xMin: bX, xMax: bX,
+                  borderColor: '#00ffff',
+                  borderWidth: 2,
+                  label: {
+                    content: [`B`, `${bX.toFixed(3)}m`],
+                    enabled: true,
+                    backgroundColor: '#333',
+                    position: 'start',
+                    yAdjust: -40
+                  }
+                }
+              }
+            }
+          },
+          zoom: {
+              pan: {
+                enabled: false,
+                mode: 'xy'
+              },
+              zoom: {
+                wheel: {
+                  enabled: false
+                },
+                drag: {
+                  enabled: false
+                },
+                pinch: {
+                  enabled: true
+                },
+                mode: 'xy'
+              },
+            },
+          
+          scales: {
+            x: {
+              type: "linear",
+              title: { display: true, text: "Distance (km)", color: "#fff" },
+              ticks: { color: "#fff" },
+              grid: { color: "#444" }
+            },
+            y: {
+              title: { display: true, text: "Signal Loss (dB)", color: "#fff" },
+              ticks: { color: "#fff" },
+              grid: { color: "#444" }
+            }
+          }
+        },
+        plugins: [Chart.registry.getPlugin('annotation')]
+      });
+    }
+
+    function updateAnnotations() {
+      chart.options.plugins.annotation.annotations.markerA.xMin = aX;
+      chart.options.plugins.annotation.annotations.markerA.xMax = aX;
+      chart.options.plugins.annotation.annotations.markerA.label.content = [`A`, `${aX.toFixed(3)}m`];
+
+      chart.options.plugins.annotation.annotations.markerB.xMin = bX;
+      chart.options.plugins.annotation.annotations.markerB.xMax = bX;
+      chart.options.plugins.annotation.annotations.markerB.label.content = [`B`, `${bX.toFixed(3)}m`];
+
+      chart.update();
+    }
+
+    window.onload = function () {
+      document.getElementById("zoomBtn").innerText = "Zoom OFF";
+      fetch("/api/events")
+        .then(res => res.json())
+        .then(data => {
+          // Convert MongoDB data to Chart.js format
+          const graphData = data.map(e => ({
+            x: e.distance,
+            y: e.loss
+          }));
+          plotGraph(graphData);
+        })
+        .catch(err => {
+          console.error("Error fetching graph data:", err);
+          // fallback to static data if error
+          plotGraph([
+            { x: 0, y: 0 },
+            { x: 1, y: 2.5 },
+            { x: 2, y: 4.0 },
+            { x: 3, y: 5.2 },
+            { x: 4, y: 6.1 }
+          ]);
+        });
+    };
+    
+
+
+  </script>
+</body>
+</html>
